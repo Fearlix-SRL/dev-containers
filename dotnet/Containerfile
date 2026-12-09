@@ -3,8 +3,12 @@ RUN dnf install -y \
     dotnet-sdk-10.0 && \
     dnf clean all
 
-# PowerShell (dotnet tool, the Microsoft RPM repo may not cover this Fedora release)
-RUN dotnet tool install PowerShell --tool-path /opt/powershell && \
+# PowerShell (latest release tarball, the dotnet tool package is not installable)
+RUN mkdir -p /opt/powershell && \
+    tag=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/PowerShell/PowerShell/releases/latest | sed 's|.*/tag/v||') && \
+    curl -fsSL "https://github.com/PowerShell/PowerShell/releases/download/v${tag}/powershell-${tag}-linux-x64.tar.gz" \
+    | tar -xz -C /opt/powershell && \
+    chmod +x /opt/powershell/pwsh && \
     ln -s /opt/powershell/pwsh /usr/local/bin/pwsh
 
 # Post Install
