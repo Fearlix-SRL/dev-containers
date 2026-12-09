@@ -3,5 +3,9 @@ RUN dnf install -y \
     dotnet-sdk-10.0 && \
     dnf clean all
 
+# PowerShell (dotnet tool, the Microsoft RPM repo may not cover this Fedora release)
+RUN dotnet tool install PowerShell --tool-path /opt/powershell && \
+    ln -s /opt/powershell/pwsh /usr/local/bin/pwsh
+
 # Post Install
 COPY ./post-install.sh /usr/local/bin/post-install.sh
